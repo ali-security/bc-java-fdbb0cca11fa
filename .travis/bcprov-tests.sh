@@ -33,6 +33,7 @@ org.bouncycastle.math.raw.test.AllTests
 org.bouncycastle.math.ec.test.AllTests
 org.bouncycastle.pqc.crypto.lms.AllTests
 org.bouncycastle.pqc.crypto.test.AllTests
+org.bouncycastle.pqc.jcajce.provider.test.AllTests
 org.bouncycastle.jce.provider.test.AllTests
 org.bouncycastle.jce.provider.test.nist.AllTests
 org.bouncycastle.jce.provider.test.rsa3.AllTests
