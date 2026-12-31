@@ -755,6 +755,86 @@ class CertPathValidatorUtilities
     }
 
     /**
+     * Find the entry of an indirect CRL for the certificate with the given serial number and issuer.
+     * An indirect CRL (RFC 5280 sec. 5.2.5) lists certificates from more than one issuer and a serial
+     * number is only unique within its issuer, so the entry cannot be located by serial number alone:
+     * an entry carrying the serial number is the certificate's only if it applies to the certificate's
+     * issuer, the one named by its certificateIssuer extension or inherited from the entries before it
+     * (sec. 5.3.3). The lookup by serial number is tried first, as it avoids building the set of all
+     * entries, and every entry carrying the serial number is checked when that is not conclusive.
+     *
+     * @return the entry naming the certificate, or null if the CRL carries none.
+     */
+    static X509CRLEntry getIndirectCRLEntry(X509CRL crl, BigInteger serialNumber, X500Principal certIssuer)
+        throws AnnotatedException
+    {
+        if (!(crl instanceof X509CRLObject))
+        {
+            try
+            {
+                crl = new X509CRLObject(CertificateList.getInstance(crl.getEncoded()));
+            }
+            catch (CRLException exception)
+            {
+                throw new AnnotatedException("Failed to recode indirect CRL.", exception);
+            }
+        }
+
+        // the BC CRL's getRevokedCertificate(BigInteger) returns the first entry with the serial number
+        // whichever issuer it applies to, so a null from it means no entry carries the serial number.
+        X509CRLEntry entry = crl.getRevokedCertificate(serialNumber);
+        if (entry == null || certIssuer.equals(getEntryIssuer(crl, entry)))
+        {
+            return entry;
+        }
+
+        Set entries = crl.getRevokedCertificates();
+        if (entries == null)
+        {
+            return null;
+        }
+
+        for (Iterator it = entries.iterator(); it.hasNext();)
+        {
+            entry = (X509CRLEntry)it.next();
+            if (serialNumber.equals(entry.getSerialNumber()) && certIssuer.equals(getEntryIssuer(crl, entry)))
+            {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Return the issuer of the certificate an entry of an indirect CRL applies to.
+     */
+    private static X500Principal getEntryIssuer(X509CRL crl, X509CRLEntry entry)
+        throws AnnotatedException
+    {
+        X500Principal certificateIssuer;
+        try
+        {
+            certificateIssuer = ((X509CRLEntryObject)entry).getCertificateIssuer();
+        }
+        catch (RuntimeException e)
+        {
+            // getCertificateIssuer() builds a new X500Principal from the entry's certificateIssuer
+            // DN, which can throw an unchecked IllegalArgumentException on a name that decodes
+            // structurally but is semantically invalid. Fail closed with the checked contract type
+            // rather than let it escape (or swallow it to null, which would fail revocation open).
+            throw new AnnotatedException("CRL entry certificate issuer could not be parsed.", e);
+        }
+
+        if (certificateIssuer == null)
+        {
+            return getIssuerPrincipal(crl);
+        }
+
+        return certificateIssuer;
+    }
+
+    /**
      * Return the next working key inheriting DSA parameters if necessary.
      * <p>
      * This methods inherits DSA parameters from the indexed certificate or

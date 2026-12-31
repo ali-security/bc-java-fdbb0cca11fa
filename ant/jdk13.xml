@@ -163,6 +163,7 @@
                 <exclude name="**/nist/NistCertPathTest.java" />
                 <exclude name="**/nist/NistCertPathTest2.java" />
                 <exclude name="**/nist/NistCertPathReviewerTest.java" />
+                <exclude name="**/nist/PKIXCertPathReviewerCrlSelectionTest.java" />
                 <exclude name="**/CRL5Test.java" />
                 <exclude name="**/DetDSA*.java" />
                 <exclude name="**/PKITSTest.java" />

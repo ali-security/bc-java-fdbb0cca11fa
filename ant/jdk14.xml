@@ -129,6 +129,7 @@
                 <exclude name="**/jcajce/provider/test/*.java"/>
 		<exclude name="**/jce/provider/test/nist/PKITSTest.java"/>
 		<exclude name="**/jce/provider/test/nist/NistCertPathTest2.java"/>
+                <exclude name="**/jce/provider/test/nist/PKIXCertPathReviewerCrlSelectionTest.java"/>
                 <exclude name="**/jce/provider/test/JceTestUtil.java"/>
             </fileset>
 
