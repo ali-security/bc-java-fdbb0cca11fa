@@ -66,7 +66,27 @@ public class DERExternal
     int encodedLength()
         throws IOException
     {
-        return this.getEncoded().length;
+        /*
+         * NOTE: Calculate the length from the components, rather than by encoding this object, so
+         * that the cost of nested EXTERNAL values doesn't grow exponentially with the nesting depth.
+         * The components are measured exactly as they are written by encode().
+         */
+        int length = 0;
+        if (directReference != null)
+        {
+            length += directReference.toDERObject().encodedLength();
+        }
+        if (indirectReference != null)
+        {
+            length += indirectReference.toDERObject().encodedLength();
+        }
+        if (dataValueDescriptor != null)
+        {
+            length += dataValueDescriptor.toDERObject().encodedLength();
+        }
+        length += new DERTaggedObject(true, encoding, externalContent).encodedLength();
+
+        return 1 + StreamUtil.calculateBodyLength(length) + length;
     }
 
     /* (non-Javadoc)
